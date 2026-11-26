@@ -7,7 +7,11 @@ import ShopClient from './ShopClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const session = await getSession();
   if (!session) redirect('/login');
 
@@ -23,7 +27,10 @@ export default async function ShopPage() {
     );
   }
 
-  const manager = canManageShop(session);
+  const canManage = canManageShop(session);
+  // Managers can preview the shop as a family customer sees it (?view=customer).
+  const preview = canManage && (await searchParams).view === 'customer';
+  const manager = canManage && !preview;
 
   const [items] = await db.execute(
     `SELECT i.id, i.name, i.description, i.price_cents, i.image_url, i.thumbnail_url, i.sold_out,
@@ -49,15 +56,31 @@ export default async function ShopPage() {
           <h1 className="text-2xl font-bold brand-text">Emma&apos;s Shop 🛍️</h1>
           <p className="text-sm text-gray-400 mt-1">Handmade glittery pencils, toys &amp; more ✨ Family only.</p>
         </div>
-        <Link
-          href="/shop/orders"
-          className="shrink-0 text-sm font-semibold border border-pink-300 text-pink-500 rounded-full px-4 py-1.5 hover:bg-pink-50 transition"
-        >
-          {manager ? `📦 Orders${pendingCount ? ` (${pendingCount})` : ''}` : '📦 My requests'}
-        </Link>
+        <div className="shrink-0 flex flex-col items-end gap-2">
+          <Link
+            href="/shop/orders"
+            className="text-sm font-semibold border border-pink-300 text-pink-500 rounded-full px-4 py-1.5 hover:bg-pink-50 transition"
+          >
+            {manager ? `📦 Orders${pendingCount ? ` (${pendingCount})` : ''}` : '📦 My requests'}
+          </Link>
+          {canManage && (
+            <Link
+              href={preview ? '/shop' : '/shop?view=customer'}
+              className="text-xs font-semibold text-pink-500 px-2 hover:underline"
+            >
+              {preview ? '✏️ Back to editing' : '👀 View as customer'}
+            </Link>
+          )}
+        </div>
       </div>
 
-      <ShopClient initialItems={items as any[]} manager={manager} />
+      {preview && (
+        <div className="mb-4 rounded-2xl border border-pink-300 bg-[#fdf2f8] px-4 py-2.5 text-sm font-semibold text-[#9d174d] text-center">
+          👀 Preview — this is what family sees. Requests are turned off.
+        </div>
+      )}
+
+      <ShopClient initialItems={items as any[]} manager={manager} preview={preview} />
 
       <p className="text-xs text-gray-400 text-center mt-6">
         No payments happen on the site — Emma will sort out the details with you in person 💕

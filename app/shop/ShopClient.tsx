@@ -84,14 +84,17 @@ function AddItemForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function RequestBox({ item, onRequested }: { item: Item; onRequested: () => void }) {
+function RequestBox({ item, onRequested, preview }: { item: Item; onRequested: () => void; preview: boolean }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [previewSent, setPreviewSent] = useState(false);
 
   async function send() {
+    // Preview mode: never hit the API — a real request would notify Emma.
+    if (preview) return setPreviewSent(true);
     setSending(true);
     setError('');
     const res = await fetch(`/api/shop/items/${item.id}/request`, {
@@ -135,8 +138,9 @@ function RequestBox({ item, onRequested }: { item: Item; onRequested: () => void
         onChange={e => setNote(e.target.value)}
       />
       {error && <p className="text-sm text-red-500">{error}</p>}
+      {previewSent && <p className="text-sm font-semibold text-pink-500 text-center">Preview only — nothing was sent ✨</p>}
       <div className="flex gap-2">
-        <button onClick={() => setOpen(false)} className="flex-1 text-sm text-gray-400 py-2 hover:text-gray-600">Cancel</button>
+        <button onClick={() => { setOpen(false); setPreviewSent(false); }} className="flex-1 text-sm text-gray-400 py-2 hover:text-gray-600">Cancel</button>
         <button onClick={send} disabled={sending} className="flex-1 brand-gradient text-white text-sm font-semibold rounded-full py-2 disabled:opacity-50">
           {sending ? 'Sending…' : 'Send request'}
         </button>
@@ -145,7 +149,7 @@ function RequestBox({ item, onRequested }: { item: Item; onRequested: () => void
   );
 }
 
-export default function ShopClient({ initialItems, manager }: { initialItems: Item[]; manager: boolean }) {
+export default function ShopClient({ initialItems, manager, preview = false }: { initialItems: Item[]; manager: boolean; preview?: boolean }) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
@@ -222,7 +226,7 @@ export default function ShopClient({ initialItems, manager }: { initialItems: It
                     )}
                   </div>
                 ) : (
-                  <RequestBox item={item} onRequested={() => router.refresh()} />
+                  <RequestBox item={item} onRequested={() => router.refresh()} preview={preview} />
                 )}
               </div>
             </div>
