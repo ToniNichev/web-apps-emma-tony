@@ -57,16 +57,16 @@ export default function KindnessWallClient({ initialNotes }: { initialNotes: Not
       {notes.map((n, i) => (
         <div key={n.id} className={`relative border rounded-2xl px-5 py-4 ${CARD_STYLES[i % CARD_STYLES.length]}`}>
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm text-gray-700 leading-relaxed flex-1">💛 {n.message}</p>
+            <p className="text-sm text-[#334155] font-medium leading-relaxed flex-1">💛 {n.message}</p>
             <button
               onClick={() => setMenuOpen(v => (v === n.id ? null : n.id))}
-              className="text-gray-400 hover:text-gray-600 transition text-sm leading-none px-1"
+              className="text-[#94a3b8] hover:text-[#475569] transition text-sm leading-none px-1"
               aria-label="Note options"
             >
               •••
             </button>
           </div>
-          <p className="text-xs text-gray-400 mt-2">{timeAgo(n.created_at)}</p>
+          <p className="text-xs text-[#64748b] mt-2">{timeAgo(n.created_at)}</p>
 
           {menuOpen === n.id && (
             <div className="absolute right-3 top-9 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-10">
