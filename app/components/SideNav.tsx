@@ -12,6 +12,7 @@ export const NAV_LINKS = [
   { href: '/family-chat', emoji: '🏡', label: 'Family Chat', familyOnly: true },
   { href: '/challenges', emoji: '🎯', label: 'Challenges' },
   { href: '/kindness', emoji: '💛', label: 'Kindness' },
+  { href: '/shop', emoji: '🛍️', label: "Emma's Shop", familyOnly: true },
   { href: '/leaderboard', emoji: '🏆', label: 'Leaderboard' },
   { href: '/messages', emoji: '💬', label: 'Messages' },
   { href: '/search', emoji: '🔍', label: 'Search' },

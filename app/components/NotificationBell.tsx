@@ -5,7 +5,7 @@ import { useAppSocket } from './SocketProvider';
 
 interface Notification {
   id: number;
-  type: 'like' | 'comment' | 'follow' | 'message' | 'poll_vote' | 'challenge_response' | 'kindness_note' | 'game_invite' | 'hangout_invite' | 'rps_invite' | 'trivia_invite';
+  type: 'like' | 'comment' | 'follow' | 'message' | 'poll_vote' | 'challenge_response' | 'kindness_note' | 'game_invite' | 'hangout_invite' | 'rps_invite' | 'trivia_invite' | 'shop_request' | 'shop_update';
   actor_first_name: string;
   actor_username: string;
   actor_profile_picture: string | null;
@@ -38,6 +38,8 @@ function notifText(n: Notification) {
     case 'hangout_invite': return 'invited you to the Hangout Room 🏡';
     case 'rps_invite': return 'challenged you to Rock-Paper-Scissors ✊';
     case 'trivia_invite': return 'invited you to a Trivia Duel 🧠';
+    case 'shop_request': return `wants "${n.message_preview}" from your shop 🛍️`;
+    case 'shop_update': return `${n.message_preview}`;
   }
 }
 
@@ -50,6 +52,7 @@ function notifLink(n: Notification) {
   if (n.type === 'hangout_invite') return `/play/hangout/${n.message_preview}`;
   if (n.type === 'rps_invite') return `/play/rps/${n.message_preview}`;
   if (n.type === 'trivia_invite') return `/play/trivia/${n.message_preview}`;
+  if (n.type === 'shop_request' || n.type === 'shop_update') return '/shop/orders';
   if (n.post_id) return `/post/${n.post_id}`;
   return '#';
 }

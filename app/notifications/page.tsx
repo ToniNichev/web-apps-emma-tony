@@ -29,6 +29,8 @@ function notifText(n: any) {
     case 'hangout_invite': return 'invited you to the Hangout Room 🏡';
     case 'rps_invite': return 'challenged you to Rock-Paper-Scissors ✊';
     case 'trivia_invite': return 'invited you to a Trivia Duel 🧠';
+    case 'shop_request': return `wants "${n.message_preview}" from your shop 🛍️`;
+    case 'shop_update': return `${n.message_preview}`;
   }
 }
 
@@ -40,6 +42,7 @@ function notifLink(n: any) {
   if (n.type === 'hangout_invite') return `/play/hangout/${n.message_preview}`;
   if (n.type === 'rps_invite') return `/play/rps/${n.message_preview}`;
   if (n.type === 'trivia_invite') return `/play/trivia/${n.message_preview}`;
+  if (n.type === 'shop_request' || n.type === 'shop_update') return '/shop/orders';
   if (n.type === 'follow') return `/profile/${encodeURIComponent(n.actor_username)}`;
   if (n.post_id) return `/post/${n.post_id}`;
   return '#';
